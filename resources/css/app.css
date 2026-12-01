@@ -13,6 +13,23 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    --animate-aurora: aurora 18s ease-in-out infinite;
+    --animate-aurora-delayed: aurora 24s ease-in-out infinite reverse;
+    --animate-aurora-slow: aurora 30s ease-in-out infinite;
+
+    @keyframes aurora {
+        0%,
+        100% {
+            transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        }
+        33% {
+            transform: translate3d(4rem, -3rem, 0) scale(1.15) rotate(20deg);
+        }
+        66% {
+            transform: translate3d(-3rem, 2rem, 0) scale(0.9) rotate(-15deg);
+        }
+    }
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);

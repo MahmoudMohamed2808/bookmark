@@ -12,6 +12,10 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Spatie\Tags\HasTags;
 use Spatie\Tags\Tag;
 
 class TagsTable
@@ -19,6 +23,11 @@ class TagsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->addSelect([
+                'usage_count' => DB::table('taggables')
+                    ->whereColumn('taggables.tag_id', 'tags.id')
+                    ->selectRaw('count(*)'),
+            ]))
             ->columns([
                 TextColumn::make('name')
                     ->formatStateUsing(fn ($state): string => is_array($state) ? (reset($state) ?: '') : $state)
@@ -29,9 +38,8 @@ class TagsTable
                 TextColumn::make('type')
                     ->badge()
                     ->placeholder('-'),
-                TextColumn::make('count')
+                TextColumn::make('usage_count')
                     ->label('Usage')
-                    ->counts('taggables')
                     ->sortable(),
                 TextColumn::make('order_column')
                     ->numeric()
@@ -97,14 +105,20 @@ class TagsTable
 
                         $moved = 0;
 
-                        foreach ($source->taggables()->with('taggable')->get() as $taggable) {
-                            $model = $taggable->taggable;
+                        foreach (DB::table('taggables')->where('tag_id', $source->id)->get() as $pivotRow) {
+                            $className = Model::getActualClassNameForMorph($pivotRow->taggable_type);
+
+                            if (! is_subclass_of($className, Model::class) || ! in_array(HasTags::class, class_uses_recursive($className), true)) {
+                                continue;
+                            }
+
+                            $model = $className::query()->find($pivotRow->taggable_id);
 
                             if (! $model) {
                                 continue;
                             }
 
-                            $model->attachTag($target->name, $target->type);
+                            $model->attachTag($target, $target->type);
 
                             $moved++;
                         }

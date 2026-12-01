@@ -4,29 +4,23 @@ use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\Backups\BackupResource;
 use App\Filament\Resources\Backups\Pages\ListBackups;
-use App\Filament\Resources\Bookmarks\BookmarkResource;
 use App\Filament\Resources\Bookmarks\Pages\CreateBookmark;
 use App\Filament\Resources\Bookmarks\Pages\EditBookmark;
 use App\Filament\Resources\Bookmarks\Pages\ListBookmarks;
 use App\Filament\Resources\Bookmarks\Pages\ViewBookmark;
-use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
-use App\Filament\Resources\Collections\CollectionResource;
 use App\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Filament\Resources\Collections\Pages\EditCollection;
 use App\Filament\Resources\Reminders\Pages\CreateReminder;
-use App\Filament\Resources\Reminders\ReminderResource;
 use App\Filament\Resources\Snippets\Pages\CreateSnippet;
 use App\Filament\Resources\Snippets\Pages\EditSnippet;
-use App\Filament\Resources\Snippets\SnippetResource;
 use App\Filament\Resources\Tags\Pages\CreateTag;
-use App\Filament\Resources\Tags\TagResource;
+use App\Filament\Resources\Tags\Pages\ListTags;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
-use App\Filament\Resources\Users\UserResource;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\ActivityLog;
-use App\Models\Backup;
 use App\Models\Bookmark;
 use App\Models\Category;
 use App\Models\Collection;
@@ -49,10 +43,11 @@ it('renders every resource list page', function () {
     Livewire::test(ListBookmarks::class)->assertSuccessful();
     Livewire::test(ListActivityLogs::class)->assertSuccessful();
     Livewire::test(ListBackups::class)->assertSuccessful();
+    Livewire::test(ListTags::class)->assertSuccessful();
 });
 
 it('renders the users list and shows the current user', function () {
-    Livewire::test(\App\Filament\Resources\Users\Pages\ListUsers::class)
+    Livewire::test(ListUsers::class)
         ->assertSuccessful()
         ->assertCanSeeTableRecords([$this->user]);
 });
